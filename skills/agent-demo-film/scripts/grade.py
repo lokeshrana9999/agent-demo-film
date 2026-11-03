@@ -6,7 +6,7 @@ Reads replies from turn-<k>.jsonl (stream-json, from run_take.sh) or, for a take
 from Claude Code's session store, from session.jsonl. A mechanical floor, not a judge:
 read every reply yourself as well.
 
-rules.json (copy assets/rules_example.json and edit), every key optional:
+rules.json (copy examples/samatva-vent/rules.json and edit), every key optional:
 - skill: a Skill tool call whose input names this must run and not be denied
 - max_sentences, max_words, max_questions: per-reply caps
 - forbidden: {category: [regex, ...]}, matched against the lowercased reply

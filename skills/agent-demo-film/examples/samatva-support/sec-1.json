@@ -1,0 +1,51 @@
+{
+  "section": 1,
+  "subtitles": [
+    {
+      "from": "w0",
+      "to": "w8",
+      "start": 0.03,
+      "end": 3.06,
+      "text": "Hi, I'm Lokesh and this is\nsamatva-support,"
+    },
+    {
+      "from": "w10",
+      "to": "w18",
+      "start": 3.15,
+      "end": 6.41,
+      "text": "an assistant I built for\nAmaha's AI engineering role."
+    }
+  ],
+  "cues": [
+    {
+      "at": "w0",
+      "time": 0.03,
+      "element": "wordmark",
+      "show": "samatva support (\"support\" in teal)",
+      "source": "film/hf/build_film.py chrome #c-mark; VO-outline.md ### 1 intro (Screen: the wordmark)"
+    },
+    {
+      "at": "w0",
+      "time": 0.03,
+      "element": "webcam-inset",
+      "show": "webcam inset on, bottom right",
+      "source": "film/VO-outline.md beat table, beat 1 (webcam on)"
+    },
+    {
+      "at": "w15",
+      "time": 4.68,
+      "element": "amaha-disclaimer",
+      "show": "independent demo, not affiliated with Amaha",
+      "source": "film/VO-outline.md ### 1 intro (Screen: on \"Amaha's\" a muted line)"
+    }
+  ],
+  "dropped": [],
+  "notes": [
+    "Spoken take is 17 words (w0 to w18, ids w1 and w9 cut as fillers), not the 16 planned. The spoken words differ from the outline: \"an assistant\" for \"the support assistant\", and \"AI engineering role\" for \"AI Engineer role\". Subtitles follow the spoken words; the cues still hold.",
+    "\"Samatwa support,\" (w7-w8) is fixed to \"samatva-support,\" by the glossary rule.",
+    "The ASR gave no sentence-final punctuation, so the closing period after \"role\" is added. No other word is changed.",
+    "The wordmark's exact text is not in the outline. It is taken from the chrome in film/hf/build_film.py (\"samatva support\", with \"support\" in teal). Check it matches the final wordmark.",
+    "The disclaimer is timed to \"Amaha's\" (w15, 4.68 s) as the outline plans. It sits on screen for the rest of the beat, so no end time is set.",
+    "No planned visual is dropped. The outline's \"look into the lens\" note is a recording instruction, not a visual, so it has no cue."
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "words": "vo",
+  "out": "cut",
+  "takes": {
+    "t1": "C:/Users/you/Videos/take1.mp4",
+    "p1": "C:/Users/you/Videos/pickup1.mp4"
+  },
+  "camera": "crop=700:700:716:120,scale=480:480",
+  "takeFilters": {
+    "p1": {"audio": "volume=-2dB"}
+  },
+  "speed": 1.0,
+  "grid": 60,
+  "fps": 30,
+  "pauses": {"over": 0.35, "to": 0.25, "section": 0.4, "set": {"t1-w89": 0.4}},
+  "lead": 0.3,
+  "tail": 0.5,
+  "pre": 0.04,
+  "fix": {
+    "t1-w1": {"start": 1.75},
+    "t1-w7": {"text": "samatva-support,"}
+  },
+  "sections": [
+    {"n": 1, "title": "intro", "keep": [
+      {"take": "t1", "from": "t1-w1", "to": "t1-w28", "drop": ["t1-w9"]}
+    ]},
+    {"n": 2, "title": "how it's built", "keep": [
+      {"take": "t1", "from": "t1-w31", "to": "t1-w140"},
+      {"take": "p1", "from": "p1-w0", "to": "p1-w8"},
+      {"take": "t1", "from": "t1-w150", "to": "t1-w210", "drop": ["t1-w177"]}
+    ]}
+  ]
+}

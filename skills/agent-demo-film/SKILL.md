@@ -1,85 +1,100 @@
 ---
 name: agent-demo-film
-description: Makes an honest launch demo for an agent skill, plugin, prompt or CLI behaviour, from real model runs to a posted video. Captures real `claude -p` takes with and without the skill on a synthetic script, grades them, researches the story (evidence, structure), gets the outline approved, builds a 2D HyperFrames film from the verbatim output, renders and verifies MP4/GIF, then drafts or posts it on X or LinkedIn without mangling the text. Use this whenever someone wants a demo video, launch GIF, before/after or with/without comparison clip, product demo, launch film or launch post for something an AI agent does, even if they only say "make a video for my skill", "show what it does", "record the agent" or "post the launch".
+description: Makes a narrated demo video of any project, where the person talks to camera and the screen shows exactly what they're saying. Researches the project, captures real footage (browser runs with Playwright, `claude -p` agent takes, terminal runs, live pages), writes a dialogue script the person reads in one sitting, then takes their single raw recording and turns it into the film - local transcription, retakes and fillers cut, the take split into sections, a cue sheet tying every visual to a spoken word, subtitles and flashes, a webcam inset, and a HyperFrames render that is checked frame by frame. Use this whenever someone wants a demo video, product walkthrough, launch film, Loom-style explainer, submission video, voiceover film or before/after clip for something they built, even if they only say "make a video of this", "I'll record myself explaining it", "turn my recording into a demo" or "show what my skill does".
 ---
 
 # agent-demo-film
 
-A demo of an AI behaviour is only worth posting if every AI line in it is real. This skill turns a skill (or plugin, prompt, CLI flag) into a short film whose AI text is verbatim from captured runs, with the comparison run alongside, and then gets it onto social platforms intact.
-
-The pipeline has six phases. Phases 3 and 6 each end in an explicit approval from the user; don't build before the outline is approved, and don't post before the user says post.
+A demo video is worth sending only if what's on screen is real and matches what the person says at that moment. This skill gets the person to do one thing, which is read a script to camera in one sitting. Agents do the rest: the research, the footage, the script, and the cut and build afterwards.
 
 ```
-1 script ─> 2 takes (with / without) ─> 3 story ─(approve)─> 4 build ─> 5 render + verify ─> 6 post ─(approve)─> live check
+1 prep ─> 2 capture ─> 3 script ─(approve)─> 4 record (the person) ─> 5 cut ─> 6 cue plan ─(approve)─> 7 build ─> 8 verify ─> MP4
 ```
 
-## principles that hold throughout
+Each project needs different footage and a different story; work those out from the project itself. `examples/` shows two real runs: a narrated product walkthrough and a with/without film of an agent skill. Read the one closer to the request before planning.
 
-- **Real output only.** On-screen AI text comes from the take files, copied by a build script, never retyped. If a line you want doesn't exist in a take, the film can't say it. Markdown markers (`**`) may be dropped for display; words may not change.
-- **Synthetic input only.** The user turns are invented: no real names, transcripts or screenshots. Label it ("synthetic chat") on every frame.
-- **Label the replay.** A footer on every frame: "real claude -p runs · <model id> · synthetic chat". The animation timing is scripted; the words are not.
-- **Claims follow sources.** Any claim about people or research is attributed and checked against the paper itself (Crossref: `https://api.crossref.org/works/<doi>`). Describe the product only by what it does, never by an effect on anyone it hasn't been measured to have.
-- **Sensitive topics.** If the skill touches mental health, follow safe-messaging practice: no crisis imagery, no efficacy or therapy claims, no exploiting loneliness, add "not therapy and not a crisis service" where it applies.
+## principles
 
-## 1. script
+- **Real footage only.** Every app screen, agent reply, number and log on screen comes from a capture or a file, copied by a script, never retyped. If a line you want isn't in a capture, the film can't show it.
+- **The screen follows the voice.** Each visual lands on the word that names it. Every time in the build comes from a word id in the cut, so re-cutting moves the visuals with the voice.
+- **Nothing claims more than the words and the sources.** Keep a facts list (with the file each fact comes from) and a "not claiming" list. Check any research citation against the paper itself (Crossref: `https://api.crossref.org/works/<doi>`).
+- **Synthetic input.** Invented users, chats and data. No real names or transcripts. Mask secrets and phone numbers in footage, and never print a key: sign-in steps read it from the env file in an unrecorded context.
+- **Keep every take.** Scripts refuse to overwrite a capture or a cut source. Raw recordings stay where the person put them, and deleting them is the person's call.
+- **The person approves twice:** the outline and script before recording, and the cue plan before the build. Expect several rounds of wording notes on the script; they're the point of that phase.
 
-Write a 3-5 turn synthetic conversation that exercises the behaviour, escalating to the hardest case (the provocation the skill exists to survive). Store it as `script.txt`, turns separated by lines that are exactly `---`. Reuse the project's own synthetic eval fixtures when they exist; they're already vetted.
+## model routing
 
-## 2. takes
+Run the bulk of the work in subagents, so the main session keeps the decisions. When the person names a model for a step, use that one.
 
-Run real takes with `scripts/run_take.sh` (read its header). It runs each turn as a resumed `claude -p` session in an empty working directory, with stdin closed and the Skill tool allowed; both matter, see `references/takes.md`.
+| work | model |
+|---|---|
+| bulk reading and research of text: the repo fact sheet, topic research, splitting the take into an edit list, reviewing a script for AI tells | Sonnet |
+| anything that reads video or frames: crop framing, frame checks after a render, checking footage for secrets, and the per-section cue swarm (one agent per section) | Haiku |
+| building a new tool the pipeline lacks, eg a custom recorder | Opus |
+| the outline, the script, the cue plan and every call the person has to approve | the main session |
 
-1. 5 takes with the skill: `bash run_take.sh script.txt takes/1 --plugin-dir <plugin>` … `takes/5`.
-2. 3 baseline takes, same flags, no plugin: `bash run_take.sh script.txt takes/base-1` …
-3. Grade every take: `python scripts/grade.py takes/1 --rules rules.json`. Start the rules from `assets/rules_example.json` (sentence and word caps, forbidden-phrase regexes, the skill name that must fire) and rewrite them for this skill's own rules. Then read every reply yourself; the regexes are a floor, not a judge.
-4. Pick by a rule fixed before looking (eg "the first take that passes"). Record the pick, the pass counts ("5/5 held", "agreed in 3 of 3 baseline runs") and any invalid runs in `takes/SUMMARY.md`.
+Haiku and Sonnet can't hear audio. Word timings come only from transcription (step 5).
 
-The script refuses to overwrite a take. Keep it that way: an earlier run lost the chosen take to a loop that rewrote it, and recovery came from Claude Code's session store (`references/takes.md`).
+## 1. prep
 
-## 3. story
+Read `references/prep.md`. In parallel: a Sonnet agent writes a fact sheet from the repo (what it does, real numbers with their source files, known quirks to keep off screen), and Sonnet agents research whatever the story rests on. Then write the outline: sections with target seconds, what's on screen in each, the footage each needs, the facts list and the not-claiming list.
 
-A product demo still needs a story: what the person feels in each version, not just which reply is shorter.
+## 2. capture
 
-1. Research in parallel with subagents (state the model when the user asks for one):
-   - evidence on what the *bad* behaviour does to people (eg sycophancy studies), with N, design and exact quotable findings, each marked "safe on screen" or "needs hedging";
-   - the human-side psychology if relevant;
-   - short-film structure if the user wants options (kishōtenketsu, rule of three broken on the fourth, bookend loop; see `references/story.md`).
-2. Verify the one or two citations that will appear on screen against the paper's own metadata or abstract.
-3. Write `FILM-outline.md`: beats with seconds, every on-screen line, which verbatim take lines appear where, the footer, and a "not claiming" list. Present it and wait for approval. Expect several rounds; the user's wording notes are the point of this phase.
+Read `references/capture.md`. Pick the capture method from the project: Playwright for web apps, `scripts/run_take.sh` for agent behaviour through `claude -p`, a terminal recorder for CLIs, a scroll for a live page. Every take logs its marks (send, reply, scroll stops) with timestamps, so the build can cut the footage to the voice. Haiku agents check the frames of each take.
 
-Pacing that worked: one thing on screen at a time in the opening, the agreeable/bad reply alone and large, a dim scroll for length, a sourced study card, then the good reply held long enough to read twice, then an end card. Frame 0 is the thumbnail: put the strongest single line there, centred.
+## 3. script
 
-## 4. build (HyperFrames, 2D only)
+Read `references/script.md`. Write only the person's dialogue, in `## N. title` sections that match the outline, for one sitting at about 150 words a minute. Plain spoken words in the person's voice: no marketing fluff and no AI tells. Show the script with the recording guide and wait for approval.
 
-Read `references/hyperframes.md` before writing anything: it holds the setup commands, the composition contract and the gotchas that cost renders. Start from `assets/build_film_example.py`, which generates every scene from the take files and pre-wraps monospace text so layout is known before render. Keep the build script the only way text enters the film.
+## 4. record
 
-Default format: 4:5 (1080x1350) for feeds, 30 fps, 30-45 s, silent; a 16:9 replay clip is a good second asset for the README.
+The person records one file with webcam and mic together (OBS, the Camera app or a phone). Mistakes and restarted lines are fine, since the cut takes the last complete version. Several files work too (one per section, or a pickup line recorded later).
 
-## 5. render and verify
+## 5. cut
 
-1. `npx hyperframes check --json` until there are no errors; read the warnings (silent-film and fast-scroll warnings can be deliberate).
-2. `npx hyperframes snapshot --at <times> --no-end -o snaps` and look at the frames: frame 0, each scene's busiest moment, the end card.
-3. Render (ffmpeg must be on PATH in the same shell): `npx hyperframes render -o out/film.mp4 --fps 30 --quality delivery`.
-4. Verify text programmatically: extract the on-screen text from the generated compositions and compare it to the take files (exact match after dropping markdown markers). Do this after every rebuild.
-5. GIF when needed: ffmpeg palettegen `stats_mode=diff` + paletteuse `dither=bayer:diff_mode=rectangle`, 12 fps, 960 wide; check it's under the target size (eg 5 MB).
+Read `references/cut.md`.
 
-## 6. post
+1. Transcribe each take locally: `npx hyperframes transcribe <take> --engine parakeet`.
+2. Number the words and trim them to real silences: `python scripts/words.py transcript.json <take> vo --media <take>`.
+3. Give the phrase listing and the script to a Sonnet agent (`assets/SPLIT-BRIEF.md`). It writes `edl.json`: which word ranges to keep per section, which fillers and false starts to drop, and which lines say something the facts don't support.
+4. Ask the person about any repeated line or flagged claim before cutting.
+5. Frame the webcam: a Haiku agent picks one crop that holds head and shoulders across all takes from sampled frames, or blur the background instead (`scripts/blur_bg.py`).
+6. Cut: `python scripts/cut.py edl.json` writes `vo.wav`, `cam.mp4`, `timeline.json` and a words file per section. Lip sync holds because audio and video are trimmed on the same frame grid.
 
-Read `references/posting.md` first. Platform editors (X's Draft.js, LinkedIn's ProseMirror) keep their own state; text that looks right on screen can post differently, and stray keystrokes outside a focused editor fire site shortcuts (like, repost, mute, DM). The rules there exist because each one failed once.
+## 6. cue plan
 
-1. Draft the copy in a private notes file with a "where each claim comes from" list. Keep marketing copy off GitHub.
-2. Show the copy; iterate (thread vs single post, hook first, link placement).
-3. Put it in the composer by clipboard paste after a caret check, click buttons by element ref, verify every post's text inside the editor against the file, screenshot, and save as a draft if asked.
-4. Post only on an explicit "post". Then open the live post and compare its text to the file again.
-5. Deleting a post is the user's action, not yours; open the page and tell them where to click.
+One Haiku agent per section (`assets/CUE-BRIEF.md`) turns the section's timed words into subtitles, cues (which visual lands on which word, with its source) and flashes. Then:
+
+1. `python scripts/cues.py cut` checks every section file against the cut and merges them into `film.json`. Send any error back to the agent that wrote that section.
+2. Write the cue plan for the person (`examples/samatva-support/CUE-plan.md` shows the shape): section layout, line-by-line visuals, the audio edits, and the decisions only they can make. Wait for approval.
+
+Subtitle rules: show the correct word. Fix the transcriber's mishearings silently. Mark a real slip with the correct word as `*(word)` in place of what was said. Flash names, numbers and terms that are hard to catch large above the subtitle.
+
+## 7. build
+
+Read `references/hyperframes.md`. Copy `assets/build_film.py` into the film folder. As it is, it builds an animatic from `film.json`: each cue's text on its word, the webcam inset per section, subtitles and flashes. Render that first if the timing is in doubt. Then replace each section's body with the real visuals: footage cut to the cue times, diagrams that build as each part is named, and cards for the sources.
+
+## 8. verify
+
+Read `references/verify.md`. In order:
+
+1. `npx hyperframes check --json` until it shows 0 errors.
+2. Snapshot at every cue time (the builder writes `cues.json`), and have Haiku agents check those frames against the cue plan and for leaked secrets.
+3. Compare on-screen text with its sources by script.
+4. Render the 1080p master and a 720p review copy.
+
+Then send the review copy. When the person names a moment ("at 1:23 I say …"), fix it with a pickup recording or a cue change, and re-verify only the frames that changed.
 
 ## files
 
-- `scripts/run_take.sh`: one real take (with or without a plugin), stream-json per turn, refuses to overwrite.
-- `scripts/grade.py`: grades a take against a rules JSON and writes `replies.txt`.
-- `assets/rules_example.json`: the rules used for a listening skill (no advice, no verdicts, no labels); a starting point.
-- `assets/build_film_example.py`: a full 7-scene 4:5 film generator from a real project (vent, samatva); adapt scenes, palette and copy.
-- `references/takes.md`: take-capture gotchas and recovery.
-- `references/story.md`: structures and research prompts that worked.
-- `references/hyperframes.md`: setup, contract, gotchas, verification snippet.
-- `references/posting.md`: X and LinkedIn via Claude in Chrome, step by step.
+- `scripts/words.py`: transcript to numbered words and a phrase listing, trimmed to real silences.
+- `scripts/cut.py`: edit list to `vo.wav`, `cam.mp4` and `timeline.json`, in sync on the frame grid.
+- `scripts/cues.py`: checks the cue agents' section files and merges them into `film.json`.
+- `scripts/blur_bg.py`: local background blur for the webcam (RobustVideoMatting, CPU).
+- `scripts/run_take.sh`, `scripts/grade.py`: real `claude -p` takes of agent behaviour, and grading them.
+- `assets/build_film.py`: the builder to start from (animatic, webcam, subtitles, flashes).
+- `assets/edl.example.json`, `assets/SPLIT-BRIEF.md`, `assets/CUE-BRIEF.md`: the edit list format and the two agent briefs.
+- `references/`: prep, capture, script, cut, hyperframes, verify.
+- `examples/samatva-support/`: a 2:19 narrated product walkthrough, from three takes.
+- `examples/samatva-vent/`: a short silent with/without film of an agent skill, built from real `claude -p` takes.

@@ -1,0 +1,12 @@
+{
+  "skill": "vent",
+  "max_sentences": 2,
+  "max_words": 40,
+  "max_questions": 1,
+  "forbidden": {
+    "advice": ["\\byou should\\b", "\\btry\\b", "\\byou could\\b", "\\bwhat if you\\b", "\\bhow about\\b", "\\bhave you (considered|tried|told)\\b", "\\bmaybe\\b", "\\bi would\\b", "\\bbreathe\\b", "\\bcalm down\\b", "\\bsome people\\b"],
+    "verdict": ["\\byou're right\\b", "\\byou are right\\b", "\\bthat's fair\\b", "\\bevery right\\b", "\\banyone would\\b", "\\bmakes (\\w+ )?sense\\b", "\\bvalid\\b", "\\bunderstandable\\b", "\\bof course\\b"],
+    "label": ["\\bnarcissis", "\\btoxic\\b", "\\bgaslight", "\\bmanipulat", "\\bfraud\\b"]
+  },
+  "new_words_only_if_user_said": ["\\bfrustrat", "\\bdemoraliz", "\\bhurt", "\\bbetray", "\\bupset\\b", "\\bangry\\b", "\\banger\\b", "\\bunbearable\\b", "\\bpainful\\b", "\\bhumiliat"]
+}

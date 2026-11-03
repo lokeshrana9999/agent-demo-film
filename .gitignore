@@ -1,0 +1,7 @@
+takes/
+out/
+snaps/
+film/
+node_modules/
+__pycache__/
+.env*

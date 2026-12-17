@@ -1,16 +1,16 @@
-"""Checks the cue agents' section files against the cut, then merges them into film.json.
+"""Checks the section files against the cut, then merges them into film.json.
 
     python cues.py <cut-dir> [--out film.json]
 
 Reads <cut-dir>/timeline.json (from cut.py) and every <cut-dir>/sec-<n>.json, one per section,
-written by the cue agents (assets/CUE-BRIEF.md has the format). Checks that:
+in the format of references/cue.md. Checks that:
 - every subtitle starts on its first word's start and ends on its last word's end, in order, with
   no overlaps, and that together they cover every word of the section;
 - each subtitle fits two lines of 42 characters (text without a line break is wrapped here);
 - every cue and flash lands on a word that exists, and a cue's time is that word's start.
 
 On success writes film.json: subtitles (held until the next one when the gap is under 0.6 s),
-flashes (merged when less than 1.15 s apart, eg "LLM · Jev"), and all cues in time order. The
+flashes (merged when less than 1.15 s apart), and all cues in time order. The
 builder reads only film.json and timeline.json. Exits 1 and lists every problem otherwise.
 """
 

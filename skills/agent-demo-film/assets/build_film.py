@@ -43,7 +43,7 @@ def wt(wid):
 
 
 def at(element):
-    """Film time of the cue for this element (film.json, from the cue agents)."""
+    """Film time of the cue for this element (film.json)."""
     hits = [c["time"] for c in film["cues"] if c["element"] == element]
     assert hits, f"no cue for {element!r}"
     return hits[0]

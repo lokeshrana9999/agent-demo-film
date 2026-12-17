@@ -18,7 +18,7 @@
   "pre": 0.04,
   "fix": {
     "t1-w1": {"start": 1.75},
-    "t1-w7": {"text": "samatva-support,"}
+    "t1-w7": {"text": "ProjectName,"}
   },
   "sections": [
     {"n": 1, "title": "intro", "keep": [

@@ -1,2 +1,2 @@
-* text=auto
-*.sh text eol=lf
+# LF everywhere: CRLF breaks the shell scripts, and cinetic is vendored byte for byte.
+* text=auto eol=lf

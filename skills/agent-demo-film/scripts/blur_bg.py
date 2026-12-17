@@ -2,7 +2,7 @@
 
     python blur_bg.py IN.mp4 OUT.mp4 [--ffmpeg PATH] [--ratio 0.6] [--blur 25] [--provider cpu|dml|cuda]
 
-Audio is copied through untouched, so run it on the raw take before transcribing and cutting.
+Audio is copied through untouched, so run it on the raw take before cutting.
 Nothing leaves the machine.
 
 Setup, once (PowerShell; the model is 15 MB, RVM is GPL-3.0, and the output video isn't affected):

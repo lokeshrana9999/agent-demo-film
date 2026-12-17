@@ -4,14 +4,14 @@
 
 The edit list (assets/edl.example.json) names the takes, which word ranges to keep in each
 section, which words to drop (fillers, false starts), and the pause rules. Word ids come from
-words.py. The cut keeps lip sync: every cut point snaps to the source's frame grid, and audio and
+<take-id>.words.tsv. The cut keeps lip sync: every cut point snaps to the source's frame grid, and audio and
 video are trimmed with the same points from the container's own clock.
 
 Writes to the edl's "out" folder:
 - vo.wav       48 kHz mono
 - cam.mp4      the camera track with the edl's "camera" filter (eg a crop), if "camera" is set
 - timeline.json  every kept word, sentence and section in film seconds, plus the segments
-- sec-<n>.words.tsv  each section's words in film seconds (id, start, end, text), for the cue agents
+- sec-<n>.words.tsv  each section's words in film seconds (id, start, end, text), for cue planning
 
 --dry-run writes timeline.json and the section files without rendering, to check the cut first.
 Needs ffmpeg 7 or later on PATH (or --ffmpeg, or the FFMPEG env var).

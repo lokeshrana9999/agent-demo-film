@@ -7,20 +7,20 @@ The script is only what the person says, in a file they can read in one sitting.
 ```
 # <film title> - script
 
-## 1. intro
-Hi, I'm Lokesh. This is samatva-support, a support assistant I built for ...
+## 1. <section title>
+<One spoken sentence.>
 
-## 2. how it's built
-The main idea is that code decides what happens, and the LLM only writes the words.
+## 2. <section title>
+<One spoken sentence.>
 ```
 
-- `## N. title` headings, one per outline section, in order. The cut and the cue agents use these numbers.
+- `## N. title` headings, one per outline section, in order. The cut and the cue plan use these numbers.
 - One sentence a line. The sentence breaks are where the person pauses.
 - Word budget: about 150 words a minute of target length. Note at the top which lines to cut first if the take runs long.
 
 ## voice
 
-Write how this person talks, not how a product page reads. Read their messages, README or earlier scripts for their phrasing. Then have a fresh Sonnet agent, given only the script, flag anything that reads as machine-written, and fix those lines yourself.
+Write how this person talks, not how a product page reads. Read their messages, README or earlier scripts for their phrasing. Then reread the script on its own and rewrite anything that reads as machine-written.
 
 - Short sentences, everyday words, first person ("I built", "I'd change").
 - Say a number only if it's on the facts list, and only as precisely as the person would say it aloud.

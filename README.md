@@ -29,3 +29,7 @@ Run it again after editing this repo. Then ask for a demo video of your project,
 `skills/cinetic-studio/` (launch ads, motion graphics, kinetic type) and `skills/cinetic/` (the older v2 Remotion kit) are copied unchanged from [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) at `ba59853731b5c1a8053fcdc979120f62921ce040`, MIT (`LICENSE.txt` in each folder).
 
 The studio's Python tools need `numpy`, `opencv-python`, `skia-python` and `uharfbuzz`. The kit needs `npm ci` in `skills/cinetic/kit`.
+
+## license
+
+MIT, see [LICENSE](LICENSE). The two cinetic folders keep their own MIT license, in the `LICENSE.txt` in each.
